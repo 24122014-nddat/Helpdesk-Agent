@@ -1,0 +1,23 @@
+# Environment & secrets (never commit real API keys!)
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Databases & local checkpointers
+*.db
+*.sqlite
+*.sqlite3
+
+# IDEs & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
