@@ -1,4 +1,4 @@
-"""[TV1] Pydantic schemas cho phân loại ý định (F1) và dữ liệu cốt lõi."""
+"""[TV1] Pydantic schemas cho phân loại ý định (F1) và trích xuất memory fact (F3)."""
 
 import re
 from typing import Any, Literal, Optional
@@ -55,3 +55,17 @@ class IntentClassification(BaseModel):
         if not re.fullmatch(r"0\d{9}", cleaned):
             raise ValueError("Số điện thoại phải gồm 10 chữ số bắt đầu bằng 0")
         return cleaned
+
+
+class ExtractedFact(BaseModel):
+    """Một fact bền vững về khách hàng dùng để ghi nhớ đa phiên (F3)."""
+
+    key: str = Field(min_length=1, max_length=60, description="Khóa định danh fact, vd: clothing_size")
+    fact: str = Field(min_length=1, max_length=300, description="Nội dung fact ngắn gọn")
+    source: str = Field(min_length=1, description="Nguồn tạo fact, vd: session:abc123")
+
+
+class FactExtractionResult(BaseModel):
+    """Danh sách fact trích xuất từ tin nhắn khách hàng."""
+
+    facts: list[ExtractedFact] = Field(default_factory=list)
