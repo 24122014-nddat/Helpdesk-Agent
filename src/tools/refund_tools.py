@@ -1,23 +1,31 @@
 """[TV2] Tool ghi hoàn tiền / đổi trả vào data/refunds.json (Mức 3 - bắt buộc duyệt)."""
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import Field
+from pydantic import BeforeValidator, Field
 
 from src.contracts import ToolResult
-from src.tools._contract import OrderId, ToolInput, fail, tool_contract
+from src.tools._contract import OrderId, ToolInput, clean_code, fail, tool_contract
 from src.tools._store import next_id, update_rows
 from src.tools.order_tools import STATUS_LABELS, find_order
 
 RETURN_WINDOW_DAYS = 7      # docs/01, docs/02: trong vòng 7 ngày kể từ ngày nhận hàng
 
 
+def _reject_bool(value: Any) -> Any:
+    if isinstance(value, bool):     # Python coi True là 1, sẽ thành hoàn 1 đồng
+        raise ValueError("amount_vnd phải là số tiền")
+    return value
+
+
 class RefundInput(ToolInput):
     order_id: OrderId = Field(description="Mã đơn dạng SV + 4 chữ số, ví dụ SV1005")
-    action: Literal["refund", "exchange"] = Field(description="refund (hoàn tiền) hoặc exchange (đổi size/mẫu)")
+    action: Annotated[Literal["refund", "exchange"], BeforeValidator(clean_code)] = Field(
+        description="refund (hoàn tiền) hoặc exchange (đổi size/mẫu)")
     reason: str = Field(min_length=5, max_length=500, description="Lý do đã được nhân viên duyệt, từ 5 ký tự")
-    amount_vnd: int = Field(ge=0, description="Số tiền hoàn (VNĐ, số nguyên); đổi hàng thì để 0")
+    amount_vnd: Annotated[int, BeforeValidator(_reject_bool)] = Field(
+        ge=0, description="Số tiền hoàn (VNĐ, số nguyên); đổi hàng thì để 0")
 
 
 @tool_contract(RefundInput)
@@ -30,7 +38,8 @@ def execute_refund_or_return(
     """Ghi giao dịch hoàn tiền/đổi hàng GIẢ LẬP. Chỉ gọi sau khi nhân viên đã duyệt ở interrupt().
 
     Hàm vẫn tự kiểm tra lại trạng thái, hạn 7 ngày, số tiền và giao dịch trùng: người duyệt có thể
-    bấm nhầm, và workflow có thể resume hai lần.
+    bấm nhầm, và workflow có thể resume hai lần. Điều kiện dựa trên LÝ DO (hàng giảm trên 50% chỉ đổi
+    khi có lỗi sản xuất, còn tem mác...) thuộc về verify_return.py và người duyệt, không xét ở đây.
     """
     order = find_order(order_id)
     if order is None:
