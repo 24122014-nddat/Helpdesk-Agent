@@ -52,8 +52,10 @@ Tin nhắn khách hàng
 | :-: | :--- | :--- | :--- | :--- | :---: |
 | **0** | Chỉ đọc | `lookup_order`, `check_inventory`, `search_policy` | Không thay đổi dữ liệu | Tự động chạy; validate input; ghi JSONL | TV2, TV3 |
 | **1** | Ghi nhẹ / nội bộ | `create_ticket`, `save_customer_fact` | Tạo ticket / lưu fact khách | Đủ 4 phần Tool Contract; lỗi trả `{"ok","error","hint"}` | TV2, TV1 |
-| **2** | Cập nhật trạng thái nhẹ | `update_ticket_note` *(tùy chọn)* | Cập nhật ghi chú nội bộ | Kiểm tra trạng thái hợp lệ; ghi JSONL | TV2 |
-| **3** | Tác động tài chính/đơn hàng lớn | `execute_refund_or_return` | Ghi hoàn tiền vào `data/refunds.json` | **Bắt buộc Human-in-the-Loop (`interrupt()`)**; từ chối thì không ghi | TV4, TV2 |
+| **2** | Cập nhật trạng thái nhẹ | `update_ticket_note` *(tùy chọn, chưa làm)* | Cập nhật ghi chú nội bộ | Kiểm tra trạng thái hợp lệ; ghi JSONL | TV2 |
+| **3** | Tác động tài chính/đơn hàng lớn | `execute_refund_or_return` | Ghi hoàn tiền vào `data/refunds.json` | **Bắt buộc Human-in-the-Loop (`interrupt()`)**; từ chối thì không ghi; model gọi trực tiếp sẽ bị chặn | TV4, TV2 |
+
+Model chỉ nhìn thấy tool mức 0–1. Hàm `execute_refund_or_return` còn tự kiểm tra lại trạng thái đơn, hạn 7 ngày, số tiền và giao dịch trùng sau khi nhân viên duyệt.
 
 ---
 
@@ -84,6 +86,20 @@ Tin nhắn khách hàng
    python cli.py
    python -m eval.run_eval --k 3
    ```
+
+---
+
+### Gọi tool qua MCP Server (F9)
+
+Đặt `USE_MCP=true` trong `.env` để agent gọi `lookup_order` qua MCP Server thay vì import trực tiếp. Agent tự khởi động server, không cần mở thêm terminal. Lần gọi đầu mất vài giây, các lần sau gần như tức thì.
+
+```bash
+python -m src.mcp_client SV1001      # thử nhanh: liệt kê tool trên server và tra một đơn
+```
+
+### Chạy trên bản sao dữ liệu
+
+Tool ghi vào `data/tickets.json` và `data/refunds.json`. Đặt biến môi trường `HELPDESK_DATA_DIR` trỏ tới một bản sao của `data/` khi chạy test, eval hoặc tập demo để giữ dữ liệu gốc sạch.
 
 ---
 
