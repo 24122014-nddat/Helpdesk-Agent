@@ -1,1 +1,384 @@
-[]
+[
+  {
+    "order_id": "SV1001",
+    "customer_id": "KH001",
+    "customer_name": "Nguyễn Minh Anh",
+    "phone": "0900123456",
+    "status": "shipping",
+    "ordered_days_ago": 3,
+    "delivered_days_ago": null,
+    "eta_in_days": 1,
+    "payment_method": "cod",
+    "items": [
+      {"sku": "AO-LINEN-01", "name": "Áo Sơ mi Linen Tay Dài", "size": "M", "color": "Trắng", "qty": 1, "price_vnd": 389000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 389000,
+    "shipping_fee_vnd": 25000
+  },
+  {
+    "order_id": "SV1002",
+    "customer_id": "KH002",
+    "customer_name": "Trần Quốc Bảo",
+    "phone": "0900987654",
+    "status": "delivered",
+    "ordered_days_ago": 6,
+    "delivered_days_ago": 3,
+    "eta_in_days": null,
+    "payment_method": "chuyen_khoan",
+    "items": [
+      {"sku": "QUAN-JEAN-01", "name": "Quần Jean Ống Suông", "size": "L", "color": "Xanh đậm", "qty": 1, "price_vnd": 490000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 490000,
+    "shipping_fee_vnd": 25000
+  },
+  {
+    "order_id": "SV1003",
+    "customer_id": "KH003",
+    "customer_name": "Lê Thu Cúc",
+    "phone": "0900111003",
+    "status": "preparing",
+    "ordered_days_ago": 1,
+    "delivered_days_ago": null,
+    "eta_in_days": 3,
+    "payment_method": "chuyen_khoan",
+    "items": [
+      {"sku": "AO-THUN-01", "name": "Áo Thun Cotton Cổ Tròn", "size": "S", "color": "Trắng", "qty": 2, "price_vnd": 199000},
+      {"sku": "PK-TOTE-01", "name": "Túi Tote Canvas Sợi Việt", "size": "FREESIZE", "color": "Đen", "qty": 1, "price_vnd": 129000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 527000,
+    "shipping_fee_vnd": 0
+  },
+  {
+    "order_id": "SV1004",
+    "customer_id": "KH004",
+    "customer_name": "Phạm Gia Duy",
+    "phone": "0900111004",
+    "status": "delivered",
+    "ordered_days_ago": 9,
+    "delivered_days_ago": 5,
+    "eta_in_days": null,
+    "payment_method": "cod",
+    "items": [
+      {"sku": "QUAN-KAKI-01", "name": "Quần Kaki Chinos", "size": "L", "color": "Be", "qty": 1, "price_vnd": 420000},
+      {"sku": "AO-POLO-01", "name": "Áo Polo Pique Thoáng Khí", "size": "L", "color": "Xanh navy", "qty": 1, "price_vnd": 289000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 709000,
+    "shipping_fee_vnd": 0
+  },
+  {
+    "order_id": "SV1005",
+    "customer_id": "KH005",
+    "customer_name": "Hoàng Hải Yến",
+    "phone": "0900111005",
+    "status": "delivered",
+    "ordered_days_ago": 5,
+    "delivered_days_ago": 2,
+    "eta_in_days": null,
+    "payment_method": "vi_dien_tu",
+    "items": [
+      {"sku": "AO-KHOAC-01", "name": "Áo Khoác Gió Chống Nắng UV", "size": "M", "color": "Xám", "qty": 1, "price_vnd": 459000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 459000,
+    "shipping_fee_vnd": 25000
+  },
+  {
+    "order_id": "SV1006",
+    "customer_id": "KH006",
+    "customer_name": "Vũ Đức Long",
+    "phone": "0900111006",
+    "status": "cancelled",
+    "ordered_days_ago": 10,
+    "delivered_days_ago": null,
+    "eta_in_days": null,
+    "payment_method": "cod",
+    "items": [
+      {"sku": "QUAN-SHORT-01", "name": "Quần Short Nỉ", "size": "M", "color": "Đen", "qty": 1, "price_vnd": 229000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 229000,
+    "shipping_fee_vnd": 35000
+  },
+  {
+    "order_id": "SV1007",
+    "customer_id": "KH007",
+    "customer_name": "Đặng Ngọc Mai",
+    "phone": "0900111007",
+    "status": "delivered",
+    "ordered_days_ago": 10,
+    "delivered_days_ago": 7,
+    "eta_in_days": null,
+    "payment_method": "chuyen_khoan",
+    "items": [
+      {"sku": "VAY-MIDI-01", "name": "Chân Váy Midi Xếp Ly", "size": "S", "color": "Đen", "qty": 1, "price_vnd": 349000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 349000,
+    "shipping_fee_vnd": 25000
+  },
+  {
+    "order_id": "SV1008",
+    "customer_id": "KH008",
+    "customer_name": "Bùi Thanh Nam",
+    "phone": "0900111008",
+    "status": "delivered",
+    "ordered_days_ago": 12,
+    "delivered_days_ago": 8,
+    "eta_in_days": null,
+    "payment_method": "cod",
+    "items": [
+      {"sku": "AO-OXFORD-01", "name": "Áo Sơ mi Oxford Công Sở", "size": "L", "color": "Trắng", "qty": 1, "price_vnd": 359000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 359000,
+    "shipping_fee_vnd": 35000
+  },
+  {
+    "order_id": "SV1009",
+    "customer_id": "KH001",
+    "customer_name": "Nguyễn Minh Anh",
+    "phone": "0900123456",
+    "status": "returned",
+    "ordered_days_ago": 30,
+    "delivered_days_ago": 24,
+    "eta_in_days": null,
+    "payment_method": "chuyen_khoan",
+    "items": [
+      {"sku": "AO-POLO-01", "name": "Áo Polo Pique Thoáng Khí", "size": "S", "color": "Trắng", "qty": 1, "price_vnd": 289000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 289000,
+    "shipping_fee_vnd": 25000
+  },
+  {
+    "order_id": "SV1010",
+    "customer_id": "KH009",
+    "customer_name": "Đỗ Khánh Linh",
+    "phone": "0900111009",
+    "status": "delivered",
+    "ordered_days_ago": 16,
+    "delivered_days_ago": 12,
+    "eta_in_days": null,
+    "payment_method": "cod",
+    "items": [
+      {"sku": "AO-THUN-01", "name": "Áo Thun Cotton Cổ Tròn", "size": "M", "color": "Đen", "qty": 3, "price_vnd": 199000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 597000,
+    "shipping_fee_vnd": 0
+  },
+  {
+    "order_id": "SV1011",
+    "customer_id": "KH010",
+    "customer_name": "Ngô Tuấn Kiệt",
+    "phone": "0900111010",
+    "status": "shipping",
+    "ordered_days_ago": 2,
+    "delivered_days_ago": null,
+    "eta_in_days": 2,
+    "payment_method": "vi_dien_tu",
+    "items": [
+      {"sku": "QUAN-JEAN-01", "name": "Quần Jean Ống Suông", "size": "M", "color": "Xanh nhạt", "qty": 1, "price_vnd": 490000},
+      {"sku": "AO-THUN-01", "name": "Áo Thun Cotton Cổ Tròn", "size": "L", "color": "Trắng", "qty": 1, "price_vnd": 199000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 689000,
+    "shipping_fee_vnd": 0
+  },
+  {
+    "order_id": "SV1012",
+    "customer_id": "KH011",
+    "customer_name": "Dương Bảo Trâm",
+    "phone": "0900111011",
+    "status": "delivered",
+    "ordered_days_ago": 4,
+    "delivered_days_ago": 1,
+    "eta_in_days": null,
+    "payment_method": "chuyen_khoan",
+    "items": [
+      {"sku": "DAM-SUONG-01", "name": "Đầm Suông Cotton", "size": "M", "color": "Xanh navy", "qty": 1, "price_vnd": 459000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 459000,
+    "shipping_fee_vnd": 25000
+  },
+  {
+    "order_id": "SV1013",
+    "customer_id": "KH012",
+    "customer_name": "Lý Hoài Phong",
+    "phone": "0900111012",
+    "status": "preparing",
+    "ordered_days_ago": 0,
+    "delivered_days_ago": null,
+    "eta_in_days": 4,
+    "payment_method": "cod",
+    "items": [
+      {"sku": "AO-HOODIE-01", "name": "Áo Hoodie Nỉ Bông", "size": "XL", "color": "Đen", "qty": 1, "price_vnd": 429000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 429000,
+    "shipping_fee_vnd": 35000
+  },
+  {
+    "order_id": "SV1014",
+    "customer_id": "KH003",
+    "customer_name": "Lê Thu Cúc",
+    "phone": "0900111003",
+    "status": "delivered",
+    "ordered_days_ago": 7,
+    "delivered_days_ago": 4,
+    "eta_in_days": null,
+    "payment_method": "cod",
+    "items": [
+      {"sku": "QUAN-LINEN-01", "name": "Quần Linen Ống Rộng", "size": "S", "color": "Nâu", "qty": 1, "price_vnd": 399000}
+    ],
+    "discount_percent": 60,
+    "total_vnd": 159600,
+    "shipping_fee_vnd": 35000
+  },
+  {
+    "order_id": "SV1015",
+    "customer_id": "KH002",
+    "customer_name": "Trần Quốc Bảo",
+    "phone": "0900987654",
+    "status": "delivered",
+    "ordered_days_ago": 48,
+    "delivered_days_ago": 45,
+    "eta_in_days": null,
+    "payment_method": "chuyen_khoan",
+    "items": [
+      {"sku": "AO-LINEN-01", "name": "Áo Sơ mi Linen Tay Dài", "size": "L", "color": "Be", "qty": 1, "price_vnd": 389000},
+      {"sku": "QUAN-LINEN-01", "name": "Quần Linen Ống Rộng", "size": "L", "color": "Be", "qty": 1, "price_vnd": 399000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 788000,
+    "shipping_fee_vnd": 0
+  },
+  {
+    "order_id": "SV1016",
+    "customer_id": "KH005",
+    "customer_name": "Hoàng Hải Yến",
+    "phone": "0900111005",
+    "status": "delivered",
+    "ordered_days_ago": 3,
+    "delivered_days_ago": 0,
+    "eta_in_days": null,
+    "payment_method": "cod",
+    "items": [
+      {"sku": "PK-MU-01", "name": "Mũ Lưỡi Trai Kaki", "size": "FREESIZE", "color": "Be", "qty": 1, "price_vnd": 149000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 149000,
+    "shipping_fee_vnd": 25000
+  },
+  {
+    "order_id": "SV1017",
+    "customer_id": "KH006",
+    "customer_name": "Vũ Đức Long",
+    "phone": "0900111006",
+    "status": "shipping",
+    "ordered_days_ago": 4,
+    "delivered_days_ago": null,
+    "eta_in_days": 0,
+    "payment_method": "chuyen_khoan",
+    "items": [
+      {"sku": "AO-KHOAC-01", "name": "Áo Khoác Gió Chống Nắng UV", "size": "L", "color": "Xám", "qty": 1, "price_vnd": 459000},
+      {"sku": "QUAN-SHORT-01", "name": "Quần Short Nỉ", "size": "L", "color": "Xám", "qty": 2, "price_vnd": 229000}
+    ],
+    "discount_percent": 10,
+    "total_vnd": 825300,
+    "shipping_fee_vnd": 0
+  },
+  {
+    "order_id": "SV1018",
+    "customer_id": "KH007",
+    "customer_name": "Đặng Ngọc Mai",
+    "phone": "0900111007",
+    "status": "cancelled",
+    "ordered_days_ago": 15,
+    "delivered_days_ago": null,
+    "eta_in_days": null,
+    "payment_method": "vi_dien_tu",
+    "items": [
+      {"sku": "VAY-MIDI-01", "name": "Chân Váy Midi Xếp Ly", "size": "M", "color": "Be", "qty": 1, "price_vnd": 349000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 349000,
+    "shipping_fee_vnd": 25000
+  },
+  {
+    "order_id": "SV1019",
+    "customer_id": "KH008",
+    "customer_name": "Bùi Thanh Nam",
+    "phone": "0900111008",
+    "status": "delivered",
+    "ordered_days_ago": 9,
+    "delivered_days_ago": 6,
+    "eta_in_days": null,
+    "payment_method": "chuyen_khoan",
+    "items": [
+      {"sku": "AO-HOODIE-01", "name": "Áo Hoodie Nỉ Bông", "size": "L", "color": "Đen", "qty": 1, "price_vnd": 429000},
+      {"sku": "QUAN-KAKI-01", "name": "Quần Kaki Chinos", "size": "M", "color": "Đen", "qty": 1, "price_vnd": 420000}
+    ],
+    "discount_percent": 10,
+    "total_vnd": 764100,
+    "shipping_fee_vnd": 0
+  },
+  {
+    "order_id": "SV1020",
+    "customer_id": "KH010",
+    "customer_name": "Ngô Tuấn Kiệt",
+    "phone": "0900111010",
+    "status": "returned",
+    "ordered_days_ago": 20,
+    "delivered_days_ago": 15,
+    "eta_in_days": null,
+    "payment_method": "cod",
+    "items": [
+      {"sku": "QUAN-KAKI-01", "name": "Quần Kaki Chinos", "size": "S", "color": "Be", "qty": 1, "price_vnd": 420000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 420000,
+    "shipping_fee_vnd": 35000
+  },
+  {
+    "order_id": "SV1021",
+    "customer_id": "KH011",
+    "customer_name": "Dương Bảo Trâm",
+    "phone": "0900111011",
+    "status": "preparing",
+    "ordered_days_ago": 1,
+    "delivered_days_ago": null,
+    "eta_in_days": 2,
+    "payment_method": "chuyen_khoan",
+    "items": [
+      {"sku": "DAM-SUONG-01", "name": "Đầm Suông Cotton", "size": "L", "color": "Hồng nhạt", "qty": 1, "price_vnd": 459000},
+      {"sku": "PK-TOTE-01", "name": "Túi Tote Canvas Sợi Việt", "size": "FREESIZE", "color": "Trắng ngà", "qty": 1, "price_vnd": 129000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 588000,
+    "shipping_fee_vnd": 0
+  },
+  {
+    "order_id": "SV1022",
+    "customer_id": "KH012",
+    "customer_name": "Lý Hoài Phong",
+    "phone": "0900111012",
+    "status": "delivered",
+    "ordered_days_ago": 8,
+    "delivered_days_ago": 3,
+    "eta_in_days": null,
+    "payment_method": "cod",
+    "items": [
+      {"sku": "AO-OXFORD-01", "name": "Áo Sơ mi Oxford Công Sở", "size": "M", "color": "Xanh nhạt", "qty": 1, "price_vnd": 359000},
+      {"sku": "QUAN-SHORT-01", "name": "Quần Short Nỉ", "size": "M", "color": "Xám", "qty": 1, "price_vnd": 229000}
+    ],
+    "discount_percent": 0,
+    "total_vnd": 588000,
+    "shipping_fee_vnd": 0
+  }
+]
