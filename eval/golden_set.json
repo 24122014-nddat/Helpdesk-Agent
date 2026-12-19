@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "id": "Q1",
+    "question": "Đổi size áo được trong vòng bao nhiêu ngày và cần điều kiện gì?",
+    "expected_doc_ids": ["doc#1", "doc#2"],
+    "expected_source_files": ["01_chinh_sach_doi_tra.md"]
+  },
+  {
+    "id": "Q2",
+    "question": "Sản phẩm lỗi nhà sản xuất có được hoàn tiền không và mất mấy ngày nhận tiền?",
+    "expected_doc_ids": ["doc#5", "doc#7"],
+    "expected_source_files": ["02_chinh_sach_hoan_tien.md"]
+  },
+  {
+    "id": "Q3",
+    "question": "Mình cao 1m68 nặng 62kg thì mặc áo sơ mi size gì?",
+    "expected_doc_ids": ["doc#8", "doc#10"],
+    "expected_source_files": ["03_bang_size.md"]
+  },
+  {
+    "id": "Q4",
+    "question": "Đơn hàng bao nhiêu tiền thì được miễn phí giao hàng freeship?",
+    "expected_doc_ids": ["doc#11"],
+    "expected_source_files": ["04_phi_va_thoi_gian_giao_hang.md"]
+  },
+  {
+    "id": "Q5",
+    "question": "Áo sơ mi vải linen nên giặt ủi như thế nào để không bị co?",
+    "expected_doc_ids": ["doc#14"],
+    "expected_source_files": ["05_huong_dan_bao_quan.md"]
+  },
+  {
+    "id": "Q6",
+    "question": "Có áp dụng chồng hai mã giảm giá voucher trên cùng một đơn được không?",
+    "expected_doc_ids": ["doc#19"],
+    "expected_source_files": ["06_thanh_vien_va_uu_dai.md"]
+  },
+  {
+    "id": "Q7",
+    "question": "Tôi muốn xuất hóa đơn VAT điện tử cho công ty thì làm sao?",
+    "expected_doc_ids": ["doc#22"],
+    "expected_source_files": ["07_faq_dat_hang.md"]
+  },
+  {
+    "id": "Q8",
+    "question": "Áo khoác gió chống nắng UV có được dùng nước xả vải hay ủi nhiệt không?",
+    "expected_doc_ids": ["doc#17"],
+    "expected_source_files": ["05_huong_dan_bao_quan.md"]
+  }
+]
