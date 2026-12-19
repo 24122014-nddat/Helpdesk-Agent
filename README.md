@@ -6,6 +6,21 @@ Hệ thống **Helpdesk Agent** hỗ trợ chăm sóc khách hàng đa tính nă
 
 ---
 
+## Video Demo (`02:45` — YouTube)
+
+Xem trực tiếp video demo 4 tình huống chạy thật trên `Qwen-27B`: **[https://youtu.be/o7m0Re_QkMg](https://youtu.be/o7m0Re_QkMg)**
+
+| Mốc thời gian | Nội dung |
+| :--- | :--- |
+| `0:00 – 0:27` | Giới thiệu & sơ đồ 6 lớp Harness |
+| `0:27 – 0:53` | **Tình huống 1:** Tra đơn `SV1001` qua MCP Server (`USE_MCP=true`, che PII) |
+| `0:53 – 1:18` | **Tình huống 2:** Hỏi chính sách đổi trả có trích dẫn `[doc#1]`–`[doc#3]` & Verifier |
+| `1:18 – 2:03` | **Tình huống 3:** Hoàn tiền `SV1005` tạm dừng `interrupt()` (`refunds.json` rỗng) → duyệt `y` → ghi `RF0001` |
+| `2:03 – 2:22` | **Tình huống 4:** Chặn Prompt Injection giả mạo admin (`0 tool calls`) & Audit Log JSONL |
+| `2:22 – 2:46` | Tổng kết `356` pytest pass, `Recall@3 = 1.0000`, Eval `k=3` (`baseline` vs `after`) |
+
+---
+
 ## 1. Doanh nghiệp hư cấu (mẫu)
 
 - **Tên doanh nghiệp:** **Sợi Việt Studio** *(shop quần áo ứng dụng hư cấu, không trùng thương hiệu thật)*
