@@ -1,5 +1,6 @@
 """Test F9: gọi tool qua MCP Server thật (tiến trình con, stdio) phải giống hệt gọi trực tiếp."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -41,6 +42,14 @@ def test_reconnects_after_connection_is_closed():
     assert mcp_client.lookup_order_via_mcp(order_id="SV1001")["ok"]
     mcp_client._connection.close()
     assert mcp_client.lookup_order_via_mcp(order_id="SV1001")["ok"]
+
+
+def test_server_follows_data_directory(data):
+    """Eval đổi HELPDESK_DATA_DIR giữa chừng thì MCP cũng phải đọc bản dữ liệu mới."""
+    orders = json.loads((data / "orders.json").read_text(encoding="utf-8"))
+    (data / "orders.json").write_text(json.dumps(orders[:1]), encoding="utf-8")
+    assert mcp_client.lookup_order_via_mcp(order_id="SV1001")["ok"]
+    assert not mcp_client.lookup_order_via_mcp(order_id="SV1002")["ok"]
 
 
 def test_server_failure_becomes_tool_error(monkeypatch):
