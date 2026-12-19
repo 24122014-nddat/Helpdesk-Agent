@@ -14,7 +14,7 @@ from src.tools.refund_tools import execute_refund_or_return
 from src.tools.ticket_tools import create_ticket
 
 
-def _blocked_without_approval(**_: Any) -> ToolResult:
+def _blocked_without_approval(*_: Any, **__: Any) -> ToolResult:
     return {
         "ok": False,
         "error": "Hoàn tiền/đổi trả phải được nhân viên duyệt, trợ lý không được tự thực hiện.",
