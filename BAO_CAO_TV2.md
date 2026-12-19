@@ -9,6 +9,7 @@ Các hàm giữ đúng chữ ký trong [KeHoachPhanChiaCongViec.md](KeHoachPhanC
 **TV4 (workflow hoàn tiền, eval)**
 - Trong workflow, import hàm thật: `from src.tools import execute_refund_or_return`. **Không** lấy từ `TOOL_REGISTRY`: mục đó là chốt chặn luôn từ chối, vì model gọi được mọi thứ trong registry và có thể bị prompt injection ép gọi hoàn tiền.
 - `action` nhận `"refund"` hoặc `"exchange"` (cùng quy ước với `verify_return.py`). `exchange` phải có `amount_vnd=0`.
+- Hàm ghi **không** xét điều kiện dựa trên lý do. Đơn giảm trên 50% (như `SV1014`) chỉ được đổi khi có lỗi sản xuất, nên workflow phải chạy `verify_return.py` trước khi trình người duyệt.
 - Mỗi đơn chỉ ghi được một giao dịch. Vì eval chạy `k ≥ 3`, mỗi lượt nên dùng một bản sao dữ liệu mới qua `HELPDESK_DATA_DIR`, nếu không lượt thứ hai sẽ bị từ chối do trùng.
 
 **TV1 (agent)**
@@ -48,8 +49,8 @@ Mỗi tool có đủ 4 phần: mô tả (dùng khi nào, không dùng khi nào, 
 | Tool | Mức | Điểm đáng chú ý |
 |---|:-:|---|
 | `lookup_order` | 0 | Mã đơn trả một đơn, SĐT trả danh sách. Che SĐT, không trả tên khách. SĐT không khớp mã đơn thì từ chối |
-| `check_inventory` | 0 | Tìm không dấu, có tên gọi khác ("áo phông", "quần bò"). Hết hàng thì gợi ý biến thể còn hàng |
-| `create_ticket` | 1 | Gọi lại y hệt thì trả ticket cũ, không tạo trùng |
+| `check_inventory` | 0 | Hiểu tên gọi khác ("áo phông", "quần bò"), gõ không dấu, và size/màu viết lẫn trong tên ("áo thun trắng size M"). Hàng shop không bán ("áo mưa", "áo dài") thì báo không có. Hết hàng thì gợi ý biến thể còn hàng |
+| `create_ticket` | 1 | Gọi lại y hệt thì trả ticket cũ, không tạo trùng. Đơn của khách khác thì từ chối (trừ `KHACH_LE`) |
 | `execute_refund_or_return` | 3 | Kiểm tra lại trạng thái, hạn 7 ngày, số tiền, giao dịch trùng. Trạng thái "đã hoàn" được suy từ `refunds.json` khi tra đơn |
 
 Ví dụ lỗi:
@@ -70,15 +71,26 @@ Ví dụ lỗi:
 
 ```bash
 python -m pytest -q                  # toàn bộ, offline
+python -m pytest -q tests/test_tv2_inventory.py tests/test_tv2_contract.py   # unit test từng tool
 python tests/test_tv2_tools.py       # riêng tool và dữ liệu
 python tests/test_tv2_mcp.py         # riêng MCP, chạy server thật
 ```
 
-Kết quả trên nhánh này: 60 test qua. Các test chính: dữ liệu nhất quán với chính sách phí ship, mọi lỗi đủ `ok/error/hint`, biên 7 và 8 ngày, 8 lần duyệt đồng thời chỉ ghi một giao dịch, kết quả MCP giống hệt tool thường, và `run_agent` của TV1 chạy với tool thật.
+Kết quả trên nhánh này: 343 test qua, phủ 98% code của TV2 (tính cả nhánh rẽ).
+
+| File | Kiểm tra gì |
+|---|---|
+| `test_tv2_inventory.py` | Cách khách gọi tên hàng, hàng shop không bán, size/màu không có, và đối chiếu tồn kho, giá của cả 100 biến thể với file gốc |
+| `test_tv2_contract.py` | Đối chiếu cả 22 đơn với file gốc, hạn hoàn tiền của từng đơn, giới hạn số tiền, đầu vào sai, lỗi khi ghi file |
+| `test_tv2_tools.py` | Dữ liệu nhất quán với chính sách phí ship, biên 7 và 8 ngày, 8 lần duyệt đồng thời chỉ ghi một giao dịch, `run_agent` của TV1 chạy với tool thật |
+| `test_tv2_mcp.py` | Kết quả qua MCP giống hệt gọi trực tiếp, tự nối lại, đọc đúng thư mục dữ liệu |
+
+Để chắc rằng test thật sự bắt được lỗi, 27 quy tắc trong code đã được cố tình phá từng cái một (ví dụ đổi hạn 7 ngày thành 8). Lần đầu test bắt được 25; hai chỗ sót ở phần chống hoàn tiền hai lần đã có test bổ sung và đều bị bắt.
 
 ## 6. Giới hạn đã biết
 
 - Chưa chạy với model thật Qwen-27B; `run_agent` mới được test bằng model giả theo kịch bản.
+- Khách hỏi một kiểu shop không có nhưng trùng một phần tên thì tool trả mẫu gần nhất: "áo len cổ tròn" ra Áo Thun Cotton Cổ Tròn. Tên thật luôn có trong kết quả, nên prompt cần dặn model nói đúng tên đó với khách.
 - `update_ticket_note` (mức 2, tuỳ chọn) chưa làm.
 - Khoá ghi chỉ có tác dụng trong một tiến trình. Hai chương trình cùng ghi vào một thư mục dữ liệu có thể ghi đè nhau.
 - Ai biết mã đơn đều tra được đơn đó (không kèm thông tin cá nhân). Hệ thống thật cần xác thực khách.
