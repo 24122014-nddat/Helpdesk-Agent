@@ -34,6 +34,11 @@ def _blank_to_none(value: Any) -> Any:
     return value
 
 
+def clean_code(value: Any) -> Any:
+    """'Khiếu nại', 'KHIEU-NAI' -> 'khieu_nai': LLM hay đổi cách viết của giá trị enum."""
+    return re.sub(r"[\s\-]+", "_", fold(value)) if isinstance(value, str) else value
+
+
 def _clean_order_id(value: Any) -> Any:
     value = _blank_to_none(value)
     return re.sub(r"[\s#\-]", "", value).upper() if isinstance(value, str) else value
@@ -42,8 +47,7 @@ def _clean_order_id(value: Any) -> Any:
 def _clean_phone(value: Any) -> Any:
     value = _blank_to_none(value)
     if isinstance(value, str):
-        value = re.sub(r"[\s.\-]", "", value)
-        return "0" + value[3:] if value.startswith("+84") else value
+        return re.sub(r"^(\+84|84(?=\d{9}$))0?", "0", re.sub(r"[\s.()\-]", "", value))
     return value
 
 
@@ -65,7 +69,8 @@ def _input_error(model: type[ToolInput], exc: ValidationError) -> ToolResult:
         if err["type"] == "missing" or err.get("input") in (None, ""):
             missing.append(name)
         else:
-            invalid.append(f"{name}={err.get('input')!r}")
+            shown = repr(err.get("input"))      # cắt ngắn, kẻo đầu vào dài bị lặp lại vào context
+            invalid.append(f"{name}={shown if len(shown) <= 80 else shown[:80] + '...'}")
         field = model.model_fields.get(name)
         hints.append(f"{name}: {field.description}" if field and field.description else f"bỏ tham số {name}")
     parts = []
