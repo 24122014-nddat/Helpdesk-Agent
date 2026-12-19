@@ -1,16 +1,20 @@
 """[TV2] F2-tools: Tool đọc trạng thái đơn hàng và tồn kho (Mức 0)."""
 
+import re
 from datetime import date, timedelta
-from typing import Any, Optional
+from typing import Annotated, Any, Literal, Optional
 
-from pydantic import Field
+from pydantic import BeforeValidator, Field
 
 from src.contracts import ToolResult
 from src.tools._contract import (
     OptionalOrderId,
     OptionalPhone,
+    OptionalText,
     ToolInput,
+    _blank_to_none,
     fail,
+    fold,
     tool_contract,
 )
 from src.tools._store import load_rows
@@ -22,6 +26,7 @@ STATUS_LABELS = {
     "cancelled": "Đã hủy",
     "returned": "Đã trả hàng/hoàn tiền",
 }
+MAX_VARIANTS = 24       # trần số dòng tồn kho trả về, giữ observation gọn
 
 
 class LookupOrderInput(ToolInput):
@@ -101,14 +106,90 @@ def lookup_order(
     return {"ok": True, "data": [_public_view(_with_resolution(o, refunds)) for o in orders]}
 
 
+# ---------------- tồn kho ----------------
+
+Size = Literal["S", "M", "L", "XL", "FREESIZE"]
+
+
+def _clean_size(value: Any) -> Any:
+    value = _blank_to_none(value)
+    if not isinstance(value, str):
+        return value
+    value = re.sub(r"^SIZE\b|\s", "", value.upper())
+    return "FREESIZE" if value in {"FREE", "F"} else value
+
+
+class CheckInventoryInput(ToolInput):
+    product_query: str = Field(min_length=1, max_length=100,
+                               description="Tên hoặc mã sản phẩm, ví dụ 'áo sơ mi linen'. Không kèm size hay màu")
+    size: Annotated[Optional[Size], BeforeValidator(_clean_size)] = Field(
+        None, description="S, M, L, XL; phụ kiện (túi, mũ) dùng FREESIZE")
+    color: OptionalText = Field(None, description="Màu sắc, ví dụ 'trắng', 'xanh navy'")
+
+
+# Từ chỉ nhóm hàng: giúp xếp hạng, nhưng không đủ để coi là khớp khi khách hỏi một mẫu cụ thể.
+_GENERIC = {"ao", "quan", "vay", "dam"}
+_STOPWORDS = {"shop", "con", "hang", "khong", "san", "pham", "cai", "chiec", "loai", "size", "mau", "cho",
+              "xem", "mua", "co", "nao", "s", "m", "l", "xl", "soi", "viet"}
+
+
+def _tokens(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", fold(text)))
+
+
+def _match_products(query: str) -> list[dict[str, Any]]:
+    products = load_rows("inventory.json")
+    by_sku = [p for p in products if fold(p["sku"]) == fold(query)]
+    if by_sku:
+        return by_sku
+    words = _tokens(query) - _STOPWORDS
+    specific = words - _GENERIC
+    scored = []
+    for p in products:
+        # So từng tên gọi riêng (tên chính, alias), để từ của hai tên khác nhau không cộng dồn.
+        names = [_tokens(n) for n in (p["name"], *p["aliases"])]
+        score = max((len(specific & n), len(words & n)) for n in names)
+        if score[0] or (not specific and score[1]):
+            scored.append((score, p))
+    best = max((s for s, _ in scored), default=None)
+    return [p for s, p in scored if s == best]
+
+
+def _describe(variants: list[dict[str, Any]], limit: int = 6) -> str:
+    text = ", ".join(f"{v['name']} size {v['size']} màu {v['color']} (còn {v['stock']})" for v in variants[:limit])
+    return text + (f" và {len(variants) - limit} lựa chọn khác" if len(variants) > limit else "")
+
+
+@tool_contract(CheckInventoryInput)
 def check_inventory(
     product_query: str,
     size: Optional[str] = None,
     color: Optional[str] = None,
 ) -> ToolResult:
-    """Kiểm tra tồn kho sản phẩm theo tên, size và màu sắc trong data/inventory.json."""
-    return {
-        "ok": False,
-        "error": "Chưa triển khai check_inventory.",
-        "hint": "TV2: Đọc data/inventory.json (>= 10 sản phẩm hư cấu) và trả ToolResult chuẩn.",
-    }
+    """Tìm tồn kho không phân biệt dấu. `data` là danh sách biến thể; hết sạch thì trả lỗi kèm hàng thay thế."""
+    products = _match_products(product_query)
+    if not products:
+        names = "; ".join(p["name"] for p in load_rows("inventory.json"))
+        return fail(f"Shop không có sản phẩm khớp '{product_query}'.",
+                    f"Không bịa sản phẩm. Shop đang bán: {names}. Gọi lại với đúng một tên ở trên nếu phù hợp.")
+
+    everything = [{"sku": p["sku"], "name": p["name"], "size": v["size"], "color": v["color"],
+                   "stock": v["stock"], "price_vnd": p["price_vnd"]}
+                  for p in products for v in p["variants"]]
+    hits = [v for v in everything
+            if (not size or v["size"] == size) and (not color or fold(color) in fold(v["color"]))]
+    if not hits:
+        options = "; ".join(
+            f"{p['name']}: size {'/'.join(dict.fromkeys(v['size'] for v in p['variants']))}, "
+            f"màu {'/'.join(dict.fromkeys(v['color'] for v in p['variants']))}" for p in products[:5])
+        wanted = " ".join(filter(None, [f"size {size}" if size else "", f"màu {color}" if color else ""]))
+        return fail(f"Không có biến thể {wanted} cho '{product_query}'.", f"Các lựa chọn đang bán: {options}.")
+    if len(hits) > MAX_VARIANTS:
+        return fail(f"'{product_query}' quá chung, khớp {len(products)} sản phẩm.",
+                    "Gọi lại với một tên cụ thể, hoặc thêm size và màu. Các sản phẩm khớp: "
+                    + "; ".join(p["name"] for p in products) + ".")
+    if not any(v["stock"] for v in hits):
+        others = [v for v in everything if v["stock"]]
+        hint = f"Gợi ý còn hàng: {_describe(others)}." if others else "Gợi ý khách chọn sản phẩm khác."
+        return fail(f"Hết hàng: {_describe(hits)}.", "Báo thật với khách là hết hàng. " + hint)
+    return {"ok": True, "data": hits}
