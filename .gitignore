@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Local team reports (keep local only, do not push)
+BAO_CAO_*.md
+
 # Python caches & virtual environments
 __pycache__/
 *.py[cod]
