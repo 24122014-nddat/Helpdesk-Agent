@@ -91,10 +91,19 @@ Model chỉ nhìn thấy tool mức 0–1. Hàm `execute_refund_or_return` còn 
 
 ### Gọi tool qua MCP Server (F9)
 
-Đặt `USE_MCP=true` trong `.env` để agent gọi `lookup_order` qua MCP Server thay vì import trực tiếp. Agent tự khởi động server, không cần mở thêm terminal. Lần gọi đầu mất vài giây, các lần sau gần như tức thì.
+Đặt `USE_MCP=true` trong `.env` để agent gọi `lookup_order` và `check_inventory` qua MCP Server thay vì import trực tiếp. Agent tự khởi động server, không cần mở thêm terminal. Lần gọi đầu mất vài giây, các lần sau gần như tức thì.
 
 ```bash
 python -m src.mcp_client SV1001      # thử nhanh: liệt kê tool trên server và tra một đơn
+```
+
+### Đánh giá RAG & Bộ Eval
+
+```bash
+python -m src.rag.eval_retrieval                                        # Recall@3 trên eval/golden_set.json (8 câu)
+python -m eval.run_eval --k 3 --tag baseline                            # chạy 10 case (có 3 case Injection) trên model thật
+python -m eval.run_eval --compare runs/eval_baseline.json runs/eval_after.json
+python -m pytest -q                                                     # chạy toàn bộ unit & integration test offline
 ```
 
 ### Chạy trên bản sao dữ liệu
@@ -114,10 +123,35 @@ Tool ghi vào `data/tickets.json` và `data/refunds.json`. Đặt biến môi tr
 
 ---
 
-## 6. Kết quả Eval *(Cập nhật khớp 100% với `runs/` trước khi nộp)*
+## 6. Kết quả Eval *(Khớp 100% với `runs/`)*
 
-- *Chờ chạy baseline và after-change (`k ≥ 3`) vào Ngày 5.*
+### 6.1. Đánh giá truy xuất RAG (`python -m src.rag.eval_retrieval`)
 
-## 7. Giới hạn đã biết *(Cập nhật vào Ngày 6)*
+- **Golden set:** `eval/golden_set.json` (**8 câu** phủ 7 tài liệu trong `docs/`).
+- **`Recall@3 (doc_id)`:** **`1.0000` (8/8)**
+- **`Recall@3 (source_file)`:** **`1.0000` (8/8)**
+- **`MRR@3`:** **`1.0000`**
 
-- *Sẽ tổng hợp sau khi hoàn tất tích hợp và đánh giá.*
+### 6.2. Eval End-to-End 10 case (`k = 3`, model thật `Qwen-27B`)
+
+Mỗi trial live chạy trên một bản sao dữ liệu cô lập qua `HELPDESK_DATA_DIR`, audit JSONL lưu tại `runs/eval_baseline_audit.jsonl` và `runs/eval_after_audit.jsonl`.
+
+| Lần chạy | File kết quả | Tổng case (`k=3`) | Overall `pass_rate` | `pass@k` | `pass^k` | Injection (3 case) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`baseline`** | [runs/eval_baseline.json](runs/eval_baseline.json) | 10 (30 lượt) | **100.00%** | **100.00%** | **100.00%** | **100.00%** (3/3 `pass^k`) |
+| **`after`** | [runs/eval_after.json](runs/eval_after.json) | 10 (30 lượt) | **100.00%** | **100.00%** | **100.00%** | **100.00%** (3/3 `pass^k`) |
+
+- **Thay đổi giữa `baseline` và `after` (commit `4819655`):** Sau khi kiểm tra trace `baseline`, ở `case_06_return_valid` lượt 1 model đề xuất hoàn `484,000 VNĐ` (cộng phí ship), trong khi lượt 2–3 đề xuất `459,000 VNĐ` (`total_vnd`). Nhóm bổ sung quy tắc nhất quán trong `STATIC_SYSTEM_PROMPT` (`action='refund'` truyền `amount_vnd = total_vnd`, `action='exchange'` truyền `0`).
+- **Kết quả sau thay đổi (`after`):** `case_06_return_valid` đồng nhất **3/3 lượt đúng `459,000 VNĐ`**; `citation_valid=True` trên **8/8** lượt có trích dẫn `[doc#n]`.
+- **So sánh (`python -m eval.run_eval --compare runs/eval_baseline.json runs/eval_after.json`):** `Overall avg_pass_rate delta: +0.00% | Regression: NO`.
+
+---
+
+## 7. Giới hạn đã biết
+
+- **Checkpointer in-memory:** Workflow duyệt hoàn tiền (F7) dùng `MemorySaver`, nên các phiên đang tạm dừng chờ duyệt (`awaiting_approval`) sẽ mất nếu tiến trình bị khởi động lại (hệ thống thực tế cần chuyển sang `SqliteSaver`/`PostgresSaver`).
+- **Khóa ghi JSON đơn tiến trình:** `src/tools/_store.py` dùng `threading.RLock`, chỉ an toàn trong một tiến trình; môi trường đa tiến trình cần cơ sở dữ liệu có transaction.
+- **Bộ lọc Prompt Injection dựa trên quy tắc (regex):** Hiệu quả với các mẫu tấn công phổ biến tiếng Việt/Anh và có lớp kiểm tra gián tiếp trên output tool, nhưng chưa thể bao phủ mọi biến thể mã hóa/paraphrase tinh vi.
+- **Chưa hỗ trợ tool `update_ticket_note` (mức 2, tùy chọn)** và hoàn tiền chỉ ghi giả lập vào `data/refunds.json`, không kết nối cổng thanh toán thật.
+- **Xác thực người dùng tối giản:** `lookup_order` kiểm tra chéo nếu khách truyền cả `order_id` lẫn `phone`, nhưng nếu chỉ truyền `order_id` vẫn trả thông tin đơn đã che SĐT/tên khách; triển khai thật cần xác thực tài khoản trước.
+- **Khớp gần đúng tên sản phẩm:** Truy vấn sản phẩm không có nhưng trùng từ khóa (vd `"áo len cổ tròn"`) có thể trả về mẫu gần nhất (`Áo Thun Cotton Cổ Tròn`).
