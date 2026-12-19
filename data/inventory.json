@@ -1,1 +1,228 @@
-[]
+[
+  {
+    "sku": "AO-THUN-01",
+    "name": "Áo Thun Cotton Cổ Tròn",
+    "category": "Áo",
+    "aliases": ["áo phông", "t-shirt"],
+    "price_vnd": 199000,
+    "variants": [
+      {"size": "S", "color": "Trắng", "stock": 20},
+      {"size": "M", "color": "Trắng", "stock": 35},
+      {"size": "L", "color": "Trắng", "stock": 28},
+      {"size": "XL", "color": "Trắng", "stock": 12},
+      {"size": "S", "color": "Đen", "stock": 15},
+      {"size": "M", "color": "Đen", "stock": 30},
+      {"size": "L", "color": "Đen", "stock": 0},
+      {"size": "XL", "color": "Đen", "stock": 9}
+    ]
+  },
+  {
+    "sku": "AO-POLO-01",
+    "name": "Áo Polo Pique Thoáng Khí",
+    "category": "Áo",
+    "aliases": ["áo thun có cổ"],
+    "price_vnd": 289000,
+    "variants": [
+      {"size": "S", "color": "Xanh navy", "stock": 8},
+      {"size": "M", "color": "Xanh navy", "stock": 16},
+      {"size": "L", "color": "Xanh navy", "stock": 11},
+      {"size": "XL", "color": "Xanh navy", "stock": 5},
+      {"size": "S", "color": "Trắng", "stock": 6},
+      {"size": "M", "color": "Trắng", "stock": 0},
+      {"size": "L", "color": "Trắng", "stock": 7},
+      {"size": "XL", "color": "Trắng", "stock": 4}
+    ]
+  },
+  {
+    "sku": "AO-LINEN-01",
+    "name": "Áo Sơ mi Linen Tay Dài",
+    "category": "Áo",
+    "aliases": ["áo đũi", "sơ mi đũi"],
+    "price_vnd": 389000,
+    "variants": [
+      {"size": "S", "color": "Trắng", "stock": 6},
+      {"size": "M", "color": "Trắng", "stock": 14},
+      {"size": "L", "color": "Trắng", "stock": 9},
+      {"size": "XL", "color": "Trắng", "stock": 3},
+      {"size": "S", "color": "Be", "stock": 4},
+      {"size": "M", "color": "Be", "stock": 7},
+      {"size": "L", "color": "Be", "stock": 0},
+      {"size": "XL", "color": "Be", "stock": 2}
+    ]
+  },
+  {
+    "sku": "AO-OXFORD-01",
+    "name": "Áo Sơ mi Oxford Công Sở",
+    "category": "Áo",
+    "aliases": ["sơ mi đi làm"],
+    "price_vnd": 359000,
+    "variants": [
+      {"size": "S", "color": "Xanh nhạt", "stock": 5},
+      {"size": "M", "color": "Xanh nhạt", "stock": 12},
+      {"size": "L", "color": "Xanh nhạt", "stock": 10},
+      {"size": "XL", "color": "Xanh nhạt", "stock": 6},
+      {"size": "S", "color": "Trắng", "stock": 7},
+      {"size": "M", "color": "Trắng", "stock": 13},
+      {"size": "L", "color": "Trắng", "stock": 8},
+      {"size": "XL", "color": "Trắng", "stock": 0}
+    ]
+  },
+  {
+    "sku": "AO-KHOAC-01",
+    "name": "Áo Khoác Gió Chống Nắng UV",
+    "category": "Áo",
+    "aliases": ["áo chống nắng"],
+    "price_vnd": 459000,
+    "variants": [
+      {"size": "S", "color": "Xám", "stock": 5},
+      {"size": "M", "color": "Xám", "stock": 9},
+      {"size": "L", "color": "Xám", "stock": 12},
+      {"size": "XL", "color": "Xám", "stock": 7},
+      {"size": "S", "color": "Hồng nhạt", "stock": 8},
+      {"size": "M", "color": "Hồng nhạt", "stock": 6},
+      {"size": "L", "color": "Hồng nhạt", "stock": 2},
+      {"size": "XL", "color": "Hồng nhạt", "stock": 0}
+    ]
+  },
+  {
+    "sku": "AO-HOODIE-01",
+    "name": "Áo Hoodie Nỉ Bông",
+    "category": "Áo",
+    "aliases": ["áo nỉ có mũ"],
+    "price_vnd": 429000,
+    "variants": [
+      {"size": "S", "color": "Đen", "stock": 3},
+      {"size": "M", "color": "Đen", "stock": 10},
+      {"size": "L", "color": "Đen", "stock": 8},
+      {"size": "XL", "color": "Đen", "stock": 4},
+      {"size": "S", "color": "Xám", "stock": 0},
+      {"size": "M", "color": "Xám", "stock": 0},
+      {"size": "L", "color": "Xám", "stock": 0},
+      {"size": "XL", "color": "Xám", "stock": 0}
+    ]
+  },
+  {
+    "sku": "QUAN-JEAN-01",
+    "name": "Quần Jean Ống Suông",
+    "category": "Quần",
+    "aliases": ["quần bò"],
+    "price_vnd": 490000,
+    "variants": [
+      {"size": "S", "color": "Xanh đậm", "stock": 5},
+      {"size": "M", "color": "Xanh đậm", "stock": 8},
+      {"size": "L", "color": "Xanh đậm", "stock": 0},
+      {"size": "XL", "color": "Xanh đậm", "stock": 3},
+      {"size": "S", "color": "Xanh nhạt", "stock": 4},
+      {"size": "M", "color": "Xanh nhạt", "stock": 6},
+      {"size": "L", "color": "Xanh nhạt", "stock": 7},
+      {"size": "XL", "color": "Xanh nhạt", "stock": 2}
+    ]
+  },
+  {
+    "sku": "QUAN-KAKI-01",
+    "name": "Quần Kaki Chinos",
+    "category": "Quần",
+    "aliases": ["quần tây kaki"],
+    "price_vnd": 420000,
+    "variants": [
+      {"size": "S", "color": "Be", "stock": 6},
+      {"size": "M", "color": "Be", "stock": 11},
+      {"size": "L", "color": "Be", "stock": 9},
+      {"size": "XL", "color": "Be", "stock": 5},
+      {"size": "S", "color": "Đen", "stock": 4},
+      {"size": "M", "color": "Đen", "stock": 9},
+      {"size": "L", "color": "Đen", "stock": 10},
+      {"size": "XL", "color": "Đen", "stock": 0}
+    ]
+  },
+  {
+    "sku": "QUAN-SHORT-01",
+    "name": "Quần Short Nỉ",
+    "category": "Quần",
+    "aliases": ["quần đùi", "quần soóc"],
+    "price_vnd": 229000,
+    "variants": [
+      {"size": "S", "color": "Xám", "stock": 10},
+      {"size": "M", "color": "Xám", "stock": 18},
+      {"size": "L", "color": "Xám", "stock": 14},
+      {"size": "XL", "color": "Xám", "stock": 6},
+      {"size": "S", "color": "Đen", "stock": 9},
+      {"size": "M", "color": "Đen", "stock": 15},
+      {"size": "L", "color": "Đen", "stock": 12},
+      {"size": "XL", "color": "Đen", "stock": 8}
+    ]
+  },
+  {
+    "sku": "QUAN-LINEN-01",
+    "name": "Quần Linen Ống Rộng",
+    "category": "Quần",
+    "aliases": ["quần đũi"],
+    "price_vnd": 399000,
+    "variants": [
+      {"size": "S", "color": "Be", "stock": 3},
+      {"size": "M", "color": "Be", "stock": 5},
+      {"size": "L", "color": "Be", "stock": 4},
+      {"size": "XL", "color": "Be", "stock": 1},
+      {"size": "S", "color": "Nâu", "stock": 2},
+      {"size": "M", "color": "Nâu", "stock": 0},
+      {"size": "L", "color": "Nâu", "stock": 3},
+      {"size": "XL", "color": "Nâu", "stock": 2}
+    ]
+  },
+  {
+    "sku": "VAY-MIDI-01",
+    "name": "Chân Váy Midi Xếp Ly",
+    "category": "Váy",
+    "aliases": ["váy xếp ly"],
+    "price_vnd": 349000,
+    "variants": [
+      {"size": "S", "color": "Đen", "stock": 7},
+      {"size": "M", "color": "Đen", "stock": 9},
+      {"size": "L", "color": "Đen", "stock": 5},
+      {"size": "XL", "color": "Đen", "stock": 2},
+      {"size": "S", "color": "Be", "stock": 5},
+      {"size": "M", "color": "Be", "stock": 8},
+      {"size": "L", "color": "Be", "stock": 0},
+      {"size": "XL", "color": "Be", "stock": 1}
+    ]
+  },
+  {
+    "sku": "DAM-SUONG-01",
+    "name": "Đầm Suông Cotton",
+    "category": "Váy",
+    "aliases": ["váy liền", "váy suông"],
+    "price_vnd": 459000,
+    "variants": [
+      {"size": "S", "color": "Xanh navy", "stock": 4},
+      {"size": "M", "color": "Xanh navy", "stock": 6},
+      {"size": "L", "color": "Xanh navy", "stock": 3},
+      {"size": "XL", "color": "Xanh navy", "stock": 2},
+      {"size": "S", "color": "Hồng nhạt", "stock": 3},
+      {"size": "M", "color": "Hồng nhạt", "stock": 5},
+      {"size": "L", "color": "Hồng nhạt", "stock": 2},
+      {"size": "XL", "color": "Hồng nhạt", "stock": 0}
+    ]
+  },
+  {
+    "sku": "PK-TOTE-01",
+    "name": "Túi Tote Canvas Sợi Việt",
+    "category": "Phụ kiện",
+    "aliases": ["túi vải"],
+    "price_vnd": 129000,
+    "variants": [
+      {"size": "FREESIZE", "color": "Trắng ngà", "stock": 40},
+      {"size": "FREESIZE", "color": "Đen", "stock": 22}
+    ]
+  },
+  {
+    "sku": "PK-MU-01",
+    "name": "Mũ Lưỡi Trai Kaki",
+    "category": "Phụ kiện",
+    "aliases": ["nón kết", "nón lưỡi trai"],
+    "price_vnd": 149000,
+    "variants": [
+      {"size": "FREESIZE", "color": "Be", "stock": 17},
+      {"size": "FREESIZE", "color": "Đen", "stock": 0}
+    ]
+  }
+]
