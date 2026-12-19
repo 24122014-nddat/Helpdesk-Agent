@@ -329,6 +329,8 @@ def verify_return_eligibility(
 
 
 def _main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Kiểm tra điều kiện đổi trả/hoàn tiền đơn hàng.")
     parser.add_argument("--order-json", required=True, help="Chuỗi JSON biểu diễn thông tin đơn hàng.")
     parser.add_argument("--action", default="exchange", choices=["exchange", "refund"])

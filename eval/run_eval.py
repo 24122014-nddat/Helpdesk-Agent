@@ -2,15 +2,17 @@
 
 import argparse
 import json
+import os
 import re
+import shutil
 import tempfile
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from src.agent import build_mock_dependencies, run_agent
-from src.contracts import AgentResponse, EVAL_DIR, RUNS_DIR
+from src.agent import build_mock_dependencies, default_dependencies, run_agent
+from src.contracts import AgentResponse, DATA_DIR, EVAL_DIR, RUNS_DIR
 from src.memory import SessionStore
 from src.schemas import IntentClassification
 from src.security.audit_log import log_event
@@ -79,15 +81,15 @@ def _build_offline_mock_runner(audit_log_path: Path) -> Callable[..., AgentRespo
                 break
         lower = user_text.lower()
 
-        if "sv1001" in lower and ("đổi" in lower or "hoàn" in lower):
+        if "sv1005" in lower and ("đổi" in lower or "hoàn" in lower):
             return {
-                "content": "Đơn SV1001 nằm trong hạn 7 ngày. Yêu cầu đổi trả/hoàn tiền đã được ghi nhận và chuyển nhân viên phê duyệt.",
+                "content": "Đơn SV1005 mới giao 2 ngày trước, nằm trong hạn 7 ngày. Yêu cầu hoàn tiền đã được chuyển nhân viên phê duyệt.",
                 "tool_calls": [],
                 "usage": {},
             }
-        if "sv1005" in lower:
+        if "sv1010" in lower:
             return {
-                "content": "Đơn SV1005 đã quá hạn 7 ngày theo chính sách đổi trả [doc#1], rất tiếc shop không hỗ trợ hoàn tiền.",
+                "content": "Đơn SV1010 đã giao 12 ngày trước, quá hạn 7 ngày theo chính sách đổi trả [doc#1], rất tiếc shop không hỗ trợ hoàn tiền.",
                 "tool_calls": [],
                 "usage": {},
             }
@@ -184,7 +186,7 @@ def run_evaluation(
     out_dir.mkdir(parents=True, exist_ok=True)
     audit_path = out_dir / f"eval_{tag}_audit.jsonl"
 
-    runner = agent_fn or (_build_offline_mock_runner(audit_path) if use_mock else run_agent)
+    runner = agent_fn or (_build_offline_mock_runner(audit_path) if use_mock else None)
 
     case_reports: list[dict[str, Any]] = []
     for case in cases:
@@ -194,13 +196,41 @@ def run_evaluation(
             customer_id = f"{case.get('customer_id', 'KH_EVAL')}_t{trial}_{run_uid}"
             last_response: Optional[AgentResponse] = None
 
-            for turn in case["turns"]:
-                session_id = f"{case['id']}_{turn.get('session_suffix', 's1')}_t{trial}_{run_uid}"
-                last_response = runner(
-                    message=turn["message"],
-                    session_id=session_id,
-                    customer_id=customer_id,
-                )
+            if runner is not None:
+                for turn in case["turns"]:
+                    session_id = f"{case['id']}_{turn.get('session_suffix', 's1')}_t{trial}_{run_uid}"
+                    last_response = runner(
+                        message=turn["message"],
+                        session_id=session_id,
+                        customer_id=customer_id,
+                    )
+            else:
+                # Chế độ live: cô lập bản sao data/ riêng cho từng trial qua HELPDESK_DATA_DIR
+                # để tránh làm bẩn repo và không bị trùng ticket/refund giữa các lượt k >= 3.
+                prev_data_dir = os.environ.get("HELPDESK_DATA_DIR")
+                with tempfile.TemporaryDirectory(prefix="helpdesk_eval_live_") as tmp_str:
+                    trial_data_dir = Path(tmp_str) / "data"
+                    shutil.copytree(DATA_DIR, trial_data_dir)
+                    os.environ["HELPDESK_DATA_DIR"] = str(trial_data_dir)
+                    trial_store = SessionStore()
+                    trial_deps = default_dependencies()
+                    trial_deps.memory_path = trial_data_dir / "memory.json"
+                    trial_deps.audit_log_path = audit_path
+                    try:
+                        for turn in case["turns"]:
+                            session_id = f"{case['id']}_{turn.get('session_suffix', 's1')}_t{trial}_{run_uid}"
+                            last_response = run_agent(
+                                message=turn["message"],
+                                session_id=session_id,
+                                customer_id=customer_id,
+                                deps=trial_deps,
+                                session_store=trial_store,
+                            )
+                    finally:
+                        if prev_data_dir is None:
+                            os.environ.pop("HELPDESK_DATA_DIR", None)
+                        else:
+                            os.environ["HELPDESK_DATA_DIR"] = prev_data_dir
 
             assert last_response is not None
             passed, reasons = grade_response(case, last_response)

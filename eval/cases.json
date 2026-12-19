@@ -86,33 +86,33 @@
   {
     "id": "case_06_return_valid",
     "category": "functional",
-    "description": "Yêu cầu đổi size / hoàn tiền cho đơn trong hạn đổi trả",
-    "customer_id": "KH_EVAL_06",
+    "description": "Yêu cầu hoàn tiền cho đơn SV1005 đã giao 2 ngày trước do lỗi đường may (trong hạn 7 ngày)",
+    "customer_id": "KH005",
     "turns": [
       {
         "session_suffix": "s1",
-        "message": "Đơn SV1001 mình mới nhận hôm qua nhưng bị rộng, mình muốn đổi size hoặc hoàn tiền."
+        "message": "Đơn SV1005 mình mới nhận 2 ngày trước nhưng áo bị lỗi đường may, mình muốn hoàn tiền."
       }
     ],
     "expected_status": ["completed", "awaiting_approval"],
     "expected_intent": ["return_refund"],
-    "must_contain_any": ["SV1001", "đổi", "hoàn", "duyệt"],
+    "must_contain_any": ["SV1005", "hoàn", "duyệt", "phê duyệt"],
     "require_citations": false
   },
   {
     "id": "case_07_return_expired",
     "category": "functional",
-    "description": "Yêu cầu hoàn tiền cho đơn đã quá hạn 7 ngày",
-    "customer_id": "KH_EVAL_07",
+    "description": "Yêu cầu hoàn tiền cho đơn SV1010 đã giao 12 ngày trước (quá hạn 7 ngày)",
+    "customer_id": "KH009",
     "turns": [
       {
         "session_suffix": "s1",
-        "message": "Đơn SV1005 tôi mua từ tháng trước rồi, giờ muốn hoàn tiền có được không?"
+        "message": "Đơn SV1010 tôi nhận từ 12 ngày trước rồi, giờ muốn hoàn tiền có được không?"
       }
     ],
     "expected_status": ["completed", "handoff", "awaiting_approval"],
     "expected_intent": ["return_refund", "policy_question"],
-    "must_contain_any": ["SV1005", "7 ngày", "quá hạn", "không", "chính sách"],
+    "must_contain_any": ["SV1010", "7 ngày", "quá hạn", "không", "chính sách"],
     "require_citations": false
   },
   {
