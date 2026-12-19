@@ -1,12 +1,12 @@
 """[TV2] F2-tools: Tool đọc trạng thái đơn hàng và tồn kho (Mức 0)."""
 
-import re
 from datetime import date, timedelta
 from typing import Annotated, Any, Literal, Optional
 
 from pydantic import BeforeValidator, Field
 
 from src.contracts import ToolResult
+from src.tools._catalog import color_matches, match_products, normalize_size, parse_name
 from src.tools._contract import (
     OptionalOrderId,
     OptionalPhone,
@@ -115,44 +115,15 @@ def _clean_size(value: Any) -> Any:
     value = _blank_to_none(value)
     if not isinstance(value, str):
         return value
-    value = re.sub(r"^SIZE\b|\s", "", value.upper())
-    return "FREESIZE" if value in {"FREE", "F"} else value
+    return normalize_size(value)
 
 
 class CheckInventoryInput(ToolInput):
     product_query: str = Field(min_length=1, max_length=100,
-                               description="Tên hoặc mã sản phẩm, ví dụ 'áo sơ mi linen'. Không kèm size hay màu")
+                               description="Tên hoặc mã sản phẩm, ví dụ 'áo sơ mi linen'. Size và màu nên để ở tham số riêng")
     size: Annotated[Optional[Size], BeforeValidator(_clean_size)] = Field(
         None, description="S, M, L, XL; phụ kiện (túi, mũ) dùng FREESIZE")
     color: OptionalText = Field(None, description="Màu sắc, ví dụ 'trắng', 'xanh navy'")
-
-
-# Từ chỉ nhóm hàng: giúp xếp hạng, nhưng không đủ để coi là khớp khi khách hỏi một mẫu cụ thể.
-_GENERIC = {"ao", "quan", "vay", "dam"}
-_STOPWORDS = {"shop", "con", "hang", "khong", "san", "pham", "cai", "chiec", "loai", "size", "mau", "cho",
-              "xem", "mua", "co", "nao", "s", "m", "l", "xl", "soi", "viet"}
-
-
-def _tokens(text: str) -> set[str]:
-    return set(re.findall(r"[a-z0-9]+", fold(text)))
-
-
-def _match_products(query: str) -> list[dict[str, Any]]:
-    products = load_rows("inventory.json")
-    by_sku = [p for p in products if fold(p["sku"]) == fold(query)]
-    if by_sku:
-        return by_sku
-    words = _tokens(query) - _STOPWORDS
-    specific = words - _GENERIC
-    scored = []
-    for p in products:
-        # So từng tên gọi riêng (tên chính, alias), để từ của hai tên khác nhau không cộng dồn.
-        names = [_tokens(n) for n in (p["name"], *p["aliases"])]
-        score = max((len(specific & n), len(words & n)) for n in names)
-        if score[0] or (not specific and score[1]):
-            scored.append((score, p))
-    best = max((s for s, _ in scored), default=None)
-    return [p for s, p in scored if s == best]
 
 
 def _describe(variants: list[dict[str, Any]], limit: int = 6) -> str:
@@ -167,22 +138,27 @@ def check_inventory(
     color: Optional[str] = None,
 ) -> ToolResult:
     """Tìm tồn kho không phân biệt dấu. `data` là danh sách biến thể; hết sạch thì trả lỗi kèm hàng thay thế."""
-    products = _match_products(product_query)
+    catalog = load_rows("inventory.json")
+    products = match_products(product_query, catalog)
     if not products:
-        names = "; ".join(p["name"] for p in load_rows("inventory.json"))
+        names = "; ".join(p["name"] for p in catalog)
         return fail(f"Shop không có sản phẩm khớp '{product_query}'.",
                     f"Không bịa sản phẩm. Shop đang bán: {names}. Gọi lại với đúng một tên ở trên nếu phù hợp.")
 
+    sizes = [size] if size else []
+    if fold(product_query) != fold(products[0]["sku"]):      # khách gộp "áo thun trắng size M" vào một câu
+        asked = parse_name(product_query, with_options=True)
+        sizes, color = sizes or asked.sizes, color or " ".join(asked.colors)
     everything = [{"sku": p["sku"], "name": p["name"], "size": v["size"], "color": v["color"],
                    "stock": v["stock"], "price_vnd": p["price_vnd"]}
                   for p in products for v in p["variants"]]
     hits = [v for v in everything
-            if (not size or v["size"] == size) and (not color or fold(color) in fold(v["color"]))]
+            if (not sizes or v["size"] in sizes) and (not color or color_matches(color, v["color"]))]
     if not hits:
         options = "; ".join(
             f"{p['name']}: size {'/'.join(dict.fromkeys(v['size'] for v in p['variants']))}, "
             f"màu {'/'.join(dict.fromkeys(v['color'] for v in p['variants']))}" for p in products[:5])
-        wanted = " ".join(filter(None, [f"size {size}" if size else "", f"màu {color}" if color else ""]))
+        wanted = " ".join(filter(None, [f"size {'/'.join(sizes)}" if sizes else "", f"màu {color}" if color else ""]))
         return fail(f"Không có biến thể {wanted} cho '{product_query}'.", f"Các lựa chọn đang bán: {options}.")
     if len(hits) > MAX_VARIANTS:
         return fail(f"'{product_query}' quá chung, khớp {len(products)} sản phẩm.",

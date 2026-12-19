@@ -105,7 +105,7 @@
     "sku": "QUAN-JEAN-01",
     "name": "Quần Jean Ống Suông",
     "category": "Quần",
-    "aliases": ["quần bò"],
+    "aliases": ["quần bò", "quần dài"],
     "price_vnd": 490000,
     "variants": [
       {"size": "S", "color": "Xanh đậm", "stock": 5},
@@ -122,7 +122,7 @@
     "sku": "QUAN-KAKI-01",
     "name": "Quần Kaki Chinos",
     "category": "Quần",
-    "aliases": ["quần tây kaki"],
+    "aliases": ["quần tây kaki", "quần dài"],
     "price_vnd": 420000,
     "variants": [
       {"size": "S", "color": "Be", "stock": 6},
@@ -156,7 +156,7 @@
     "sku": "QUAN-LINEN-01",
     "name": "Quần Linen Ống Rộng",
     "category": "Quần",
-    "aliases": ["quần đũi"],
+    "aliases": ["quần đũi", "quần dài"],
     "price_vnd": 399000,
     "variants": [
       {"size": "S", "color": "Be", "stock": 3},
